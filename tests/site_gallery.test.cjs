@@ -12,7 +12,7 @@ const privacy = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8');
 const legal = fs.readFileSync(path.join(root, 'legal.html'), 'utf8');
 const keys = [...html.matchAll(/<img data-screenshot="([^"]+)" src="([^"]+)"/g)].map(m=>m[1]);
 const locales = ['de','en','ar'];
-const version = '20261231-5';
+const version = '20261231-7';
 const primary = ['dashboard','overview','customize','calendar','financial_health'];
 const extra = ['cash_forecast','charts','accounts','budgets','transactions','financial_tools','appearance'];
 const expected = ['dashboard',...primary,...extra];
@@ -20,7 +20,7 @@ const extension=key=>key==='cash_forecast'?'webp':'jpg';
 const url=(lang,key)=>'assets/screenshots/'+lang+'/'+key+'.'+extension(key)+'?v='+version;
 test('hero and selected primary five, with seven unique optional screenshots in distinct order', ()=>{
   assert.deepEqual(keys,expected);
-  assert.match(html,/class="phone hero-phone"><img data-screenshot="dashboard" src="assets\/screenshots\/de\/dashboard\.jpg\?v=20261231-5"/);
+  assert.match(html,/class="phone hero-phone"><img data-screenshot="dashboard" src="assets\/screenshots\/de\/dashboard\.jpg\?v=20261231-7"/);
   const gallery=id=>html.match(new RegExp('id="'+id+'" data-gallery-track>([\\s\\S]*?)</div><div class="gallery-nav"'))[1];
   const readKeys=id=>[...gallery(id).matchAll(/data-screenshot="([^"]+)"/g)].map(m=>m[1]);
   assert.deepEqual(readKeys('primary-gallery'),primary);
@@ -123,4 +123,27 @@ for(const lang of locales)test('updated content is complete, localized and accur
   assert.ok(t.seoTitle.includes('Mizani Plus'));assert.ok(t.seoDescription.length<200);
   assert.match(t.a3,{de:/keine Premium-Funktionen frei/,en:/do not unlock Premium features/,ar:/لا تفتح مزايا Premium/}[lang]);
   assert.match(t.a6,/MZB/);assert.match(t.a4,/24/);
+});
+
+test('FAQ has exactly five primary and five optional questions in the selected order, collapsed by default',()=>{
+  const primary=html.match(/<div id="primary-faq">([\s\S]*?)<\/div><details id="more-faq" class="faq-more">/);
+  const extra=html.match(/<div id="extra-faq">([\s\S]*?)<\/div><\/details><\/section>/);
+  assert.ok(primary);assert.ok(extra);
+  const keys=s=>Array.from(s.matchAll(/data-i="q(\d+)"/g),m=>Number(m[1]));
+  assert.deepEqual(keys(primary[1]),[1,2,4,5,10]);
+  assert.deepEqual(keys(extra[1]),[3,6,7,8,9]);
+  assert.equal(new Set([...keys(primary[1]),...keys(extra[1])]).size,10);
+  assert.match(html,/<details id="more-faq" class="faq-more"><summary>/);
+  assert.match(styles,/\.faq \.faq-more\[open\] \.faq-more-label\{display:none\}/);
+  assert.match(styles,/\.faq \.faq-more\[open\] \.faq-less-label\{display:inline\}/);
+});
+test('Arabic headline has three meaningful lines and German/English are unchanged',()=>{
+  const {ctx}=mockPage('ar');
+  const t=vm.runInContext('translations',ctx);
+  assert.equal(t.ar.heroTitle,'<span class="ar-hero-intro">كن</span> <span class="ar-hero-main">المدير المالي</span> <em class="ar-hero-accent">لحياتك</em>');
+  assert.equal(t.de.heroTitle,'Sei der Finanzmanager<br><em>deines Lebens.</em>');
+  assert.equal(t.en.heroTitle,'Be the CFO<br><em>of your life.</em>');
+  for(const lang of locales){assert.ok(t[lang].faqMore);assert.ok(t[lang].faqLess);}
+  assert.match(styles,/\[lang="ar"\] \.hero h1 \.ar-hero-intro[^}]*display:block/);
+  assert.match(styles,/max-width:767px\)\{\[lang="ar"\] \.hero h1\{text-align:center/);
 });

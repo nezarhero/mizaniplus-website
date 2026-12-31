@@ -97,7 +97,9 @@ const translations={
     "q9": "Welche Sprachen werden unterstützt?",
     "a9": "Mizani Plus unterstützt Deutsch, Englisch und Arabisch mit einer Rechts-nach-links-Oberfläche für Arabisch.",
     "q10": "Wo und wann kann ich die App herunterladen?",
-    "a10": "Mizani Plus für Android wird für den geschlossenen Test vorbereitet. Sobald die öffentliche Version auf Google Play freigegeben ist, findest du den offiziellen Download-Link hier. Bei Fragen hilft unser <a href=\"support.html\">Support</a>."
+    "a10": "Mizani Plus für Android wird für den geschlossenen Test vorbereitet. Sobald die öffentliche Version auf Google Play freigegeben ist, findest du den offiziellen Download-Link hier. Bei Fragen hilft unser <a href=\"support.html\">Support</a>.",
+    "faqMore": "Weitere Fragen",
+    "faqLess": "Weniger anzeigen"
   },
   "en": {
     "navFeatures": "Features",
@@ -197,14 +199,16 @@ const translations={
     "q9": "Which languages are supported?",
     "a9": "Mizani Plus supports English, German and Arabic, with a right-to-left interface for Arabic.",
     "q10": "Where and when can I download the app?",
-    "a10": "Mizani Plus for Android is being prepared for closed testing. The official download link will appear here once the public Google Play release is approved. For questions, contact <a href=\"support.html\">support</a>."
+    "a10": "Mizani Plus for Android is being prepared for closed testing. The official download link will appear here once the public Google Play release is approved. For questions, contact <a href=\"support.html\">support</a>.",
+    "faqMore": "More questions",
+    "faqLess": "Show fewer"
   },
   "ar": {
     "navFeatures": "المميزات",
     "navScreens": "صور التطبيق",
     "navDownload": "اكتشف التطبيق",
     "eyebrow": "أموالك. رؤية أوضح.",
-    "heroTitle": "كن المدير المالي<br><em>لحياتك</em>",
+    "heroTitle": "<span class=\"ar-hero-intro\">كن</span> <span class=\"ar-hero-main\">المدير المالي</span> <em class=\"ar-hero-accent\">لحياتك</em>",
     "heroText": "خطّط لميزانيتك، وأدر حساباتك وحركاتك المالية، وافهم وضعك المالي من خلال التحليل الذكي والبيانات المالية المحفوظة محليًا على جهازك.",
     "explore": "اكتشف التطبيق ↗",
     "seeFeatures": "تعرّف على المميزات",
@@ -297,7 +301,9 @@ const translations={
     "q9": "ما اللغات المدعومة؟",
     "a9": "يدعم Mizani Plus العربية والألمانية والإنجليزية، مع واجهة من اليمين إلى اليسار للغة العربية.",
     "q10": "أين ومتى يمكنني تحميل التطبيق؟",
-    "a10": "يجري تجهيز Mizani Plus لنظام Android للاختبار المغلق. سنضيف رابط التحميل الرسمي هنا بعد الموافقة على النشر العام في Google Play. للأسئلة تواصل مع <a href=\"support.html\">الدعم</a>."
+    "a10": "يجري تجهيز Mizani Plus لنظام Android للاختبار المغلق. سنضيف رابط التحميل الرسمي هنا بعد الموافقة على النشر العام في Google Play. للأسئلة تواصل مع <a href=\"support.html\">الدعم</a>.",
+    "faqMore": "المزيد من الأسئلة",
+    "faqLess": "عرض أقل"
   }
 };
 function updateMetadata(lang){
@@ -314,7 +320,7 @@ function updateMetadata(lang){
 }
 // Screenshot keys are bound to each element, not its position in the gallery.
 // Bump this revision (and the HTML URLs) whenever gallery images are replaced.
-const screenshotVersion = "20261231-5";
+const screenshotVersion = "20261231-7";
 function updateScreenshotLanguage(lang){
   document.querySelectorAll('img[data-screenshot]').forEach(img=>{
     const key=img.dataset.screenshot;

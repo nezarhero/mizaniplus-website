@@ -81,3 +81,24 @@
   .gallery-more{margin-bottom:22px}
 }
 @media (prefers-reduced-motion:reduce){.gallery-chevron{transition:none}}
+
+/* Match the German headline's three-line rhythm in Arabic only. */
+[lang="ar"] .hero h1{line-height:1.2}
+[lang="ar"] .hero h1 .ar-hero-intro,[lang="ar"] .hero h1 .ar-hero-main,[lang="ar"] .hero h1 .ar-hero-accent{display:block}
+[lang="ar"] .hero h1 .ar-hero-intro{font-size:.84em}
+[lang="ar"] .hero h1 .ar-hero-main{font-size:1em}
+[lang="ar"] .hero h1 .ar-hero-accent{font-size:.94em}
+@media (max-width:767px){[lang="ar"] .hero h1{text-align:center;line-height:1.24}}
+/* Keep the first five FAQs visible and make the rest an opt-in disclosure. */
+.faq details.faq-more{padding:0;margin:25px auto 0;border:0;text-align:center}
+.faq .faq-more>summary{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:132px;padding:13px 25px;border:1px solid #cfe4dc;border-radius:12px;background:#fff;color:var(--teal);font:inherit;font-weight:750;cursor:pointer;list-style:none}
+.faq .faq-more>summary::-webkit-details-marker{display:none}
+.faq .faq-more>summary::after{content:none}
+.faq .faq-more>summary:hover{background:#e8f7f1}
+.faq .faq-more>summary:focus-visible{outline:3px solid #70cab5;outline-offset:3px}
+.faq .faq-more .faq-less-label{display:none}
+.faq .faq-more[open] .faq-more-label{display:none}
+.faq .faq-more[open] .faq-less-label{display:inline}
+.faq-chevron{font-size:20px;line-height:1}
+.faq .faq-more[open] .faq-chevron{transform:rotate(180deg)}
+#extra-faq{text-align:start;margin-top:8px}
