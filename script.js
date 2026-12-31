@@ -5,14 +5,18 @@ ar:{navFeatures:'المميزات',navScreens:'صور التطبيق',navDownloa
 Object.assign(translations.de, {"shot_dashboard":"Startseite · Kontosalden","shot_overview":"Finanzübersicht","shot_customize":"App-Menü","shot_accounts":"Konten & Währungen","shot_budgets":"Budgets","shot_transactions":"Buchungen","shot_calendar":"Finanzkalender","shot_charts":"Ausgabenanalyse","shot_financial_tools":"Finanztools","shot_appearance":"Designstile"});
 Object.assign(translations.en, {"shot_dashboard":"Dashboard · Account balances","shot_overview":"Financial overview","shot_customize":"App menu","shot_accounts":"Accounts & currencies","shot_budgets":"Budgets","shot_transactions":"Transactions","shot_calendar":"Financial calendar","shot_charts":"Spending analysis","shot_financial_tools":"Financial tools","shot_appearance":"Design styles"});
 Object.assign(translations.ar, {"shot_dashboard":"الرئيسية · أرصدة الحسابات","shot_overview":"الموجز المالي","shot_customize":"القائمة الجانبية","shot_accounts":"الحسابات والعملات","shot_budgets":"الميزانيات","shot_transactions":"الحركات المالية","shot_calendar":"التقويم المالي","shot_charts":"تحليل المصروفات","shot_financial_tools":"الأدوات المالية","shot_appearance":"أنماط التطبيق"});
+Object.assign(translations.de, {screensLead:'Fünf zentrale Einblicke in Mizani Plus. Auf dem Handy kannst du durch die Bilder wischen.', shot_cash_forecast:'Liquiditätsprognose', shot_financial_health:'Finanzgesundheit', galleryMore:'Mehr', galleryLess:'Weniger', galleryPrev:'Zurück', galleryNext:'Weiter'});
+Object.assign(translations.en, {screensLead:'Five key views of Mizani Plus. Swipe through them one at a time on mobile.', shot_cash_forecast:'Cash forecast', shot_financial_health:'Financial health', galleryMore:'More', galleryLess:'Less', galleryPrev:'Previous', galleryNext:'Next'});
+Object.assign(translations.ar, {screensLead:'خمس صور أساسية من Mizani Plus. اسحب الصور على الهاتف للتنقل بينها واحدة تلو الأخرى.', shot_cash_forecast:'توقع السيولة والرصيد المستقبلي', shot_financial_health:'الصحة المالية', galleryMore:'المزيد', galleryLess:'عرض أقل', galleryPrev:'السابق', galleryNext:'التالي'});
 // Screenshot keys are bound to each element, not its position in the gallery.
 // Bump this revision (and the HTML URLs) whenever gallery images are replaced.
-const screenshotVersion = "20261231-2";
+const screenshotVersion = "20261231-3";
 function updateScreenshotLanguage(lang){
   document.querySelectorAll('img[data-screenshot]').forEach(img=>{
     const key=img.dataset.screenshot;
-    const localized='assets/screenshots/'+lang+'/'+key+'.jpg?v='+screenshotVersion;
-    const fallback='assets/screenshots/de/'+key+'.jpg?v='+screenshotVersion;
+    const extension=key==='cash_forecast'?'webp':'jpg';
+    const localized='assets/screenshots/'+lang+'/'+key+'.'+extension+'?v='+screenshotVersion;
+    const fallback='assets/screenshots/de/'+key+'.'+extension+'?v='+screenshotVersion;
     img.alt='Mizani Plus – '+(translations[lang]['shot_'+key]||translations.de['shot_'+key]);
     img.onerror=()=>{img.onerror=null;if(img.getAttribute('src')!==fallback)img.src=fallback;};
     if(img.getAttribute('src')!==localized)img.src=localized;
@@ -20,3 +24,37 @@ function updateScreenshotLanguage(lang){
 }
 function setLanguage(lang){if(!translations[lang])lang='de';document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i]').forEach(el=>{const value=translations[lang][el.dataset.i];if(value!==undefined)el.innerHTML=value});const select=document.getElementById('language');if(select)select.value=lang;try{localStorage.setItem('mizani-site-lang',lang)}catch(e){}document.title='Mizani Plus';updateScreenshotLanguage(lang);}
 let lang='de';try{lang=localStorage.getItem('mizani-site-lang')||((navigator.language||'de').toLowerCase().startsWith('ar')?'ar':(navigator.language||'de').toLowerCase().startsWith('en')?'en':'de')}catch(e){}setLanguage(lang);document.getElementById('language')?.addEventListener('change',e=>setLanguage(e.target.value));document.getElementById('year').textContent=new Date().getFullYear();
+
+// Each track has the same accessible, RTL-independent next/previous logic.
+// Locate the nearest centered slide rather than assuming a browser's RTL scrollLeft convention.
+function setupGallery(track){
+  const slides=Array.from(track.querySelectorAll('figure'));
+  const nav=track.nextElementSibling;
+  if(!slides.length||!nav)return;
+  const prev=nav.querySelector('[data-gallery-prev]');
+  const next=nav.querySelector('[data-gallery-next]');
+  const progress=nav.querySelector('[data-gallery-progress]');
+  const center=el=>{const r=el.getBoundingClientRect();return r.left+r.width/2;};
+  function nearest(){
+    if(!track.clientWidth)return 0;
+    const mid=center(track);
+    return slides.reduce((n,slide,i)=>Math.abs(center(slide)-mid)<Math.abs(center(slides[n])-mid)?i:n,0);
+  }
+  function update(){
+    const i=nearest();
+    prev.disabled=i===0;next.disabled=i===slides.length-1;
+    progress.textContent=(i+1)+' / '+slides.length;
+  }
+  function move(delta){
+    const i=Math.max(0,Math.min(slides.length-1,nearest()+delta));
+    const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    track.scrollTo({left:track.scrollLeft+center(slides[i])-center(track),behavior:reduce?'instant':'smooth'});
+  }
+  prev.addEventListener('click',()=>move(-1));
+  next.addEventListener('click',()=>move(1));
+  track.addEventListener('scroll',update,{passive:true});
+  window.addEventListener('resize',update);
+  track.closest('details')?.addEventListener('toggle',update);
+  update();
+}
+document.querySelectorAll('[data-gallery-track]').forEach(setupGallery);

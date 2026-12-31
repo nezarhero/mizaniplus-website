@@ -48,3 +48,36 @@
   .foot-inner{gap:22px}
   .foot-links{gap:16px}
 }
+
+
+/* Primary five screenshots; the secondary gallery is opt-in. */
+.gallery-more{margin:0 auto 15px;text-align:center}
+.gallery-more summary{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:132px;padding:13px 25px;border:1px solid #cfe4dc;border-radius:12px;background:#fff;color:var(--teal);font:inherit;font-weight:750;cursor:pointer;list-style:none}
+.gallery-more summary::-webkit-details-marker{display:none}
+.gallery-more summary:hover{background:#e8f7f1}
+.gallery-more summary:focus-visible,.gallery-nav button:focus-visible{outline:3px solid #70cab5;outline-offset:3px}
+.gallery-more[open] summary{margin-bottom:20px}
+.gallery-more .gallery-less-label{display:none}
+.gallery-more[open] .gallery-more-label{display:none}
+.gallery-more[open] .gallery-less-label{display:inline}
+.gallery-chevron{font-size:20px;line-height:1;transition:transform .15s}
+.gallery-more[open] .gallery-chevron{transform:rotate(180deg)}
+.gallery-nav{display:none}
+.screen-grid .phone img{object-fit:contain;object-position:top;background:#f4f7f9}
+@media (min-width:768px) and (max-width:900px){
+  .screen-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;overflow-x:visible;scroll-snap-type:none;padding:15px 0 25px}
+  .screen-grid figure{min-width:0;flex:none}
+  .screen-grid .phone{width:100%;height:auto;aspect-ratio:206/398}
+}
+@media (max-width:767px){
+  .screen-grid{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:0;padding:12px 0 18px;scrollbar-width:none;overscroll-behavior-inline:contain;touch-action:pan-x pan-y}
+  .screen-grid::-webkit-scrollbar{display:none}
+  .screen-grid figure{flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;padding-inline:12px}
+  .screen-grid .phone{width:min(100%,285px);height:auto;aspect-ratio:206/398;margin-inline:auto}
+  .gallery-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 auto 24px}
+  .gallery-nav button{font:inherit;font-size:14px;font-weight:700;min-height:44px;min-width:90px;padding:10px 12px;border:1px solid #d5e6df;border-radius:12px;color:var(--teal);background:#fff;cursor:pointer}
+  .gallery-nav button:disabled{opacity:.42;cursor:default}
+  .gallery-progress{min-width:52px;color:var(--muted);font-size:14px;font-weight:650;text-align:center;direction:ltr;unicode-bidi:isolate}
+  .gallery-more{margin-bottom:22px}
+}
+@media (prefers-reduced-motion:reduce){.gallery-chevron{transition:none}}
