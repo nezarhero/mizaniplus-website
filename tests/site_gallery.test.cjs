@@ -10,10 +10,11 @@ const privacy = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8');
 const legal = fs.readFileSync(path.join(root, 'legal.html'), 'utf8');
 const keys = [...html.matchAll(/<img data-screenshot="([^"]+)" src="([^"]+)"/g)].map(m=>m[1]);
 const locales = ['de','en','ar'];
+const version = '20261231-2';
 const expected = ['dashboard','dashboard','overview','customize','accounts','budgets','transactions','calendar','charts','financial_tools','appearance'];
 test('hero and ten gallery cards preserve order and semantic keys', ()=>{
   assert.deepEqual(keys,expected);
-  assert.match(html,/class="phone hero-phone"><img data-screenshot="dashboard" src="assets\/screenshots\/de\/dashboard.jpg"/);
+  assert.match(html,/class="phone hero-phone"><img data-screenshot="dashboard" src="assets\/screenshots\/de\/dashboard\.jpg\?v=20261231-2"/);
   assert.equal((html.match(/<figcaption data-i="shot_/g)||[]).length,10);
 });
 function mockPage(initial){
@@ -34,8 +35,8 @@ for(const lang of locales)test('locale '+lang+' resolves correct complete galler
   assert.equal(page.documentElement.lang,lang);
   assert.equal(page.documentElement.dir,lang==='ar'?'rtl':'ltr');
   for(const image of images){
-    assert.equal(image.src,'assets/screenshots/'+lang+'/'+image.dataset.screenshot+'.jpg');
-    assert.ok(fs.statSync(path.join(root,image.src)).size>100000);
+    assert.equal(image.src,'assets/screenshots/'+lang+'/'+image.dataset.screenshot+'.jpg?v='+version);
+    assert.ok(fs.statSync(path.join(root,image.src.split('?')[0])).size>100000);
     assert.ok(image.alt.startsWith('Mizani Plus – '));
   }
   assert.ok(captions.every(c=>c.innerHTML.length>0));
@@ -44,7 +45,15 @@ for(const lang of locales)test('locale '+lang+' resolves correct complete galler
 });
 test('failed localized image falls back to German without an error loop', ()=>{
   const {images}=mockPage('ar');const img=images.find(x=>x.dataset.screenshot==='financial_tools');
-  img.onerror();assert.equal(img.src,'assets/screenshots/de/financial_tools.jpg');assert.equal(img.onerror,null);
+  img.onerror();assert.equal(img.src,'assets/screenshots/de/financial_tools.jpg?v='+version);assert.equal(img.onerror,null);
+});
+test('initial image and script URLs use the same release revision', ()=>{
+  const urls=[...html.matchAll(/<img data-screenshot="[^"]+" src="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(urls.length,11);
+  assert.ok(urls.every(url=>url.endsWith('?v='+version)));
+  assert.ok(html.includes('src="script-'+version+'.js"'));
+  assert.equal(fs.readFileSync(path.join(root,'script-'+version+'.js'),'utf8'),script);
+  assert.ok(script.includes('const screenshotVersion = "'+version+'"'));
 });
 test('public copy discloses free-tier offline limit, testing and unverified purchase status', ()=>{
   assert.match(html,/24-stündigen Offline-Frist/);

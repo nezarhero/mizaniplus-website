@@ -6,11 +6,13 @@ Object.assign(translations.de, {"shot_dashboard":"Startseite · Kontosalden","sh
 Object.assign(translations.en, {"shot_dashboard":"Dashboard · Account balances","shot_overview":"Financial overview","shot_customize":"App menu","shot_accounts":"Accounts & currencies","shot_budgets":"Budgets","shot_transactions":"Transactions","shot_calendar":"Financial calendar","shot_charts":"Spending analysis","shot_financial_tools":"Financial tools","shot_appearance":"Design styles"});
 Object.assign(translations.ar, {"shot_dashboard":"الرئيسية · أرصدة الحسابات","shot_overview":"الموجز المالي","shot_customize":"القائمة الجانبية","shot_accounts":"الحسابات والعملات","shot_budgets":"الميزانيات","shot_transactions":"الحركات المالية","shot_calendar":"التقويم المالي","shot_charts":"تحليل المصروفات","shot_financial_tools":"الأدوات المالية","shot_appearance":"أنماط التطبيق"});
 // Screenshot keys are bound to each element, not its position in the gallery.
+// Bump this revision (and the HTML URLs) whenever gallery images are replaced.
+const screenshotVersion = "20261231-2";
 function updateScreenshotLanguage(lang){
   document.querySelectorAll('img[data-screenshot]').forEach(img=>{
     const key=img.dataset.screenshot;
-    const localized='assets/screenshots/'+lang+'/'+key+'.jpg';
-    const fallback='assets/screenshots/de/'+key+'.jpg';
+    const localized='assets/screenshots/'+lang+'/'+key+'.jpg?v='+screenshotVersion;
+    const fallback='assets/screenshots/de/'+key+'.jpg?v='+screenshotVersion;
     img.alt='Mizani Plus – '+(translations[lang]['shot_'+key]||translations.de['shot_'+key]);
     img.onerror=()=>{img.onerror=null;if(img.getAttribute('src')!==fallback)img.src=fallback;};
     if(img.getAttribute('src')!==localized)img.src=localized;
