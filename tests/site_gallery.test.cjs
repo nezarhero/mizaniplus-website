@@ -12,7 +12,7 @@ const privacy = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8');
 const legal = fs.readFileSync(path.join(root, 'legal.html'), 'utf8');
 const keys = [...html.matchAll(/<img data-screenshot="([^"]+)" src="([^"]+)"/g)].map(m=>m[1]);
 const locales = ['de','en','ar'];
-const version = '20261231-4';
+const version = '20261231-5';
 const primary = ['dashboard','overview','customize','calendar','financial_health'];
 const extra = ['cash_forecast','charts','accounts','budgets','transactions','financial_tools','appearance'];
 const expected = ['dashboard',...primary,...extra];
@@ -20,7 +20,7 @@ const extension=key=>key==='cash_forecast'?'webp':'jpg';
 const url=(lang,key)=>'assets/screenshots/'+lang+'/'+key+'.'+extension(key)+'?v='+version;
 test('hero and selected primary five, with seven unique optional screenshots in distinct order', ()=>{
   assert.deepEqual(keys,expected);
-  assert.match(html,/class="phone hero-phone"><img data-screenshot="dashboard" src="assets\/screenshots\/de\/dashboard\.jpg\?v=20261231-4"/);
+  assert.match(html,/class="phone hero-phone"><img data-screenshot="dashboard" src="assets\/screenshots\/de\/dashboard\.jpg\?v=20261231-5"/);
   const gallery=id=>html.match(new RegExp('id="'+id+'" data-gallery-track>([\\s\\S]*?)</div><div class="gallery-nav"'))[1];
   const readKeys=id=>[...gallery(id).matchAll(/data-screenshot="([^"]+)"/g)].map(m=>m[1]);
   assert.deepEqual(readKeys('primary-gallery'),primary);
@@ -101,4 +101,26 @@ test('public copy discloses free-tier offline limit, testing and unverified purc
   assert.match(privacy,/id="closed-testing"/);
   assert.match(privacy,/Schaltflächen zu Facebook, TikTok und YouTube sind im aktuellen V1\.0-Quellstand ausgeblendet/);
   assert.match(legal,/geschlossenen Test vorbereitet/);
+});
+
+test('home has the approved slogan, nine feature cards, ten FAQs, canonical metadata and sitemap discovery',()=>{
+  assert.equal((html.match(/<article class="feature">/g)||[]).length,9);
+  assert.equal((html.match(/<summary data-i="q\d+">/g)||[]).length,10);
+  assert.match(html,/<h1 data-i="heroTitle">Sei der Finanzmanager<br><em>deines Lebens\.<\/em>/);
+  assert.match(html,/<link rel="canonical" href="https:\/\/mizaniplus\.de\/"\s*>/);
+  assert.match(html,/<meta property="og:title"/);
+  assert.match(fs.readFileSync(path.join(root,'robots.txt'),'utf8'),/Sitemap: https:\/\/mizaniplus\.de\/sitemap\.xml/);
+});
+for(const lang of locales)test('updated content is complete, localized and accurately distinguishes Premium and the 30-day ad period in '+lang,()=>{
+  const {ctx}=mockPage(lang);
+  const t=vm.runInContext('translations['+JSON.stringify(lang)+']',ctx);
+  for(let i=1;i<=10;i++){assert.ok(t['q'+i].length>5);assert.ok(t['a'+i].length>30);}
+  for(let i=1;i<=9;i++){assert.ok(t['f'+i+'t']);assert.ok(t['f'+i+'d']);}
+  assert.equal(new Set(Array.from({length:10},(_,i)=>t['q'+(i+1)])).size,10);
+  assert.equal(t.footerTag,{de:'Sei der Finanzmanager deines Lebens.',en:'Be the CFO of your life.',ar:'كن المدير المالي لحياتك'}[lang]);
+  assert.match(t.a2,/CSV/);assert.match(t.a2,/Premium/);assert.match(t.a3,/30/);assert.match(t.a3,/Premium/);
+  assert.ok(t.a5.includes('privacy.html'));assert.ok(t.a10.includes('support.html'));
+  assert.ok(t.seoTitle.includes('Mizani Plus'));assert.ok(t.seoDescription.length<200);
+  assert.match(t.a3,{de:/keine Premium-Funktionen frei/,en:/do not unlock Premium features/,ar:/لا تفتح مزايا Premium/}[lang]);
+  assert.match(t.a6,/MZB/);assert.match(t.a4,/24/);
 });
