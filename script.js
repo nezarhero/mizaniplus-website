@@ -10,7 +10,7 @@ Object.assign(translations.en, {screensLead:'Five key views of Mizani Plus. Swip
 Object.assign(translations.ar, {screensLead:'خمس صور أساسية من Mizani Plus. اسحب الصور على الهاتف للتنقل بينها واحدة تلو الأخرى.', shot_cash_forecast:'توقع السيولة والرصيد المستقبلي', shot_financial_health:'الصحة المالية', galleryMore:'المزيد', galleryLess:'عرض أقل', galleryPrev:'السابق', galleryNext:'التالي'});
 // Screenshot keys are bound to each element, not its position in the gallery.
 // Bump this revision (and the HTML URLs) whenever gallery images are replaced.
-const screenshotVersion = "20261231-3";
+const screenshotVersion = "20261231-4";
 function updateScreenshotLanguage(lang){
   document.querySelectorAll('img[data-screenshot]').forEach(img=>{
     const key=img.dataset.screenshot;
