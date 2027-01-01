@@ -13,6 +13,7 @@ const legal = fs.readFileSync(path.join(root, 'legal.html'), 'utf8');
 const keys = [...html.matchAll(/<img data-screenshot="([^"]+)" src="([^"]+)"/g)].map(m=>m[1]);
 const locales = ['de','en','ar'];
 const version = '20261231-7';
+const featureRevision = '20270101-features';
 const primary = ['dashboard','overview','customize','calendar','financial_health'];
 const extra = ['cash_forecast','charts','accounts','budgets','transactions','financial_tools','appearance'];
 const expected = ['dashboard',...primary,...extra];
@@ -64,9 +65,9 @@ test('initial URLs and uniquely named script and stylesheet use the release revi
   const urls=[...html.matchAll(/<img data-screenshot="[^"]+" src="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(urls.length,13);
   assert.ok(urls.every(u=>u.endsWith('?v='+version)));
-  assert.ok(html.includes('src="script-'+version+'.js"'));
-  assert.ok(html.includes('href="styles.css?v='+version+'"'));
-  assert.equal(fs.readFileSync(path.join(root,'script-'+version+'.js'),'utf8'),script);
+  assert.ok(html.includes('src="script-'+featureRevision+'.js"'));
+  assert.ok(html.includes('href="styles.css?v='+featureRevision+'"'));
+  assert.equal(fs.readFileSync(path.join(root,'script-'+featureRevision+'.js'),'utf8'),script);
   assert.ok(script.includes('const screenshotVersion = "'+version+'"'));
 });
 test('mobile track uses one full-width card, mandatory snap, and mobile navigation', ()=>{
@@ -146,4 +147,27 @@ test('Arabic headline has three meaningful lines and German/English are unchange
   for(const lang of locales){assert.ok(t[lang].faqMore);assert.ok(t[lang].faqLess);}
   assert.match(styles,/\[lang="ar"\] \.hero h1 \.ar-hero-intro[^}]*display:block/);
   assert.match(styles,/max-width:767px\)\{\[lang="ar"\] \.hero h1\{text-align:center/);
+});
+
+test('feature cards use nine distinct accessible icons, health first, and localized Premium disclosure',()=>{
+  const section=html.match(/<section id="features"[\s\S]*?<\/section>/)[0];
+  const cards=[...section.matchAll(/<article class="feature">([\s\S]*?)<\/article>/g)];
+  assert.equal(cards.length,9);
+  assert.match(cards[0][1],/data-i="f7t"/);
+  const icons=cards.map(c=>c[1].match(/<svg [\s\S]+?<\/svg>/)[0]);
+  assert.equal(new Set(icons).size,9);
+  assert.ok(cards.every(c=>c[1].includes('aria-hidden="true"')&&c[1].includes('focusable="false"')));
+  const keys=[...section.matchAll(/data-i="([^"]+)">([^<]+)</g)];
+  for(const lang of locales){
+    const {ctx}=mockPage(lang);
+    const t=vm.runInContext('translations['+JSON.stringify(lang)+']',ctx);
+    assert.ok(keys.every(k=>typeof t[k[1]]==='string'&&t[k[1]].length>0));
+    if(lang==='de')assert.ok(keys.every(k=>t[k[1]]===k[2].replaceAll('&amp;','&')));
+    assert.match(t.featuresPremiumNote,/Premium/);
+    assert.match(t.f6d,/CSV/);
+    assert.match(t.f6d,/PDF/);
+    assert.match(t.f7d,/Premium/);
+    assert.match(t.f8d,/Premium/);
+    assert.match(t.featuresPremiumNote,{de:/noch nicht freigeschaltet/,en:/not yet enabled/,ar:/لم تُفعّل بعد/}[lang]);
+  }
 });

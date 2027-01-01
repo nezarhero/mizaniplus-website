@@ -102,3 +102,19 @@
 .faq-chevron{font-size:20px;line-height:1}
 .faq .faq-more[open] .faq-chevron{transform:rotate(180deg)}
 #extra-faq{text-align:start;margin-top:8px}
+
+/* Home feature grid — scoped to preserve all other page sections. */
+#features .section-head{max-width:760px;margin-bottom:32px}
+#features .section-head h2{margin-top:0}
+#features .feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+#features .feature{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:15px;padding:24px;border:1px solid #dce9e5;border-radius:20px;box-shadow:0 6px 24px #153d3010;transition:border-color .18s,box-shadow .18s;background:#fff}
+#features .feature:first-child{background:linear-gradient(145deg,#effbf6 0%,#fff 78%);border-color:#a8dfcd;box-shadow:0 6px 24px #00896f12}
+#features .feature-icon{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:15px}
+#features .feature-icon svg{display:block;width:27px;height:27px}
+#features .feature h3{margin:0 0 8px;font-size:19px;line-height:1.35;overflow-wrap:anywhere}
+#features .feature p{margin:0;font-size:15px;line-height:1.65;overflow-wrap:anywhere}
+#features .feature-note{margin:20px 0 0;color:var(--muted);font-size:13px;line-height:1.7;padding-inline-start:13px;border-inline-start:3px solid #b6dacf}
+@media (hover:hover){#features .feature:hover{border-color:#a8cfc0;box-shadow:0 9px 28px #153d3017}}
+@media (max-width:900px){#features .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:650px){#features .section-head{margin-bottom:24px}#features .feature-grid{grid-template-columns:minmax(0,1fr);gap:12px}#features .feature{flex-direction:row;align-items:flex-start;gap:14px;padding:18px;border-radius:16px}#features .feature-icon{width:44px;height:44px;border-radius:12px}#features .feature-icon svg{width:24px;height:24px}#features .feature-copy{min-width:0;flex:1}#features .feature h3{font-size:17px;margin-bottom:5px}}
+@media (prefers-reduced-motion:reduce){#features .feature{transition:none}}
